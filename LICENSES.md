@@ -9,7 +9,7 @@ The application source, including these modifications, is published at
 <https://github.com/Fokslk/Chess-Helper> under the same AGPL-3.0-or-later terms. The full
 application license is in `LICENSE`.
 
-## Bundled components
+## Components used by the build
 
 | Component | License | Upstream |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ application license is in `LICENSE`.
 | React, React DOM and scheduler | MIT | <https://github.com/facebook/react> |
 | Supporting npm dependencies | as recorded in the notices | `public/licenses/THIRD_PARTY_NOTICES.txt` |
 
-The bundled engines are the single-threaded Lite builds. Stockfish Full, Stockfish
+The build uses the single-threaded Lite engines. Stockfish Full, Stockfish
 multithreaded and Maia3 Medium are not included. The Maia3 5M ONNX file is
 24,193,094 bytes with SHA-256
 `b0f07b997448d286e26608fa574cfbc13d43f6bd73221324d5314f8139fc54ac`.

@@ -1,13 +1,30 @@
-# Bundled runtime assets
+# Runtime assets
 
-`vendor/runtime` contains the third-party binaries used by the free build:
+`vendor/runtime` is a local build cache. It is **not** committed to the repository and is
+ignored by Git. The project does not redistribute the binary resources of the original
+AI Chess Assist package.
+
+Populate it from an unpacked copy of AI Chess Assist 0.3.3:
+
+```powershell
+npm run prepare:assets
+```
+
+By default the script reads `../ai-chess-assist-src/unpacked`. Use another folder with
+`ACA_SOURCE_DIR`:
+
+```powershell
+$env:ACA_SOURCE_DIR = 'D:\ai-chess-assist\unpacked'
+npm run prepare:assets
+```
+
+The script copies only the files needed by the free build:
 
 - `engine/stockfish.js` + `stockfish.wasm` — Stockfish 19 Lite.
 - `engine/stockfish18.js` + `stockfish18.wasm` — Stockfish 18 Lite.
 - `engine/stockfish11/` — Stockfish 11 standard-chess WASM.
-- `models/maia3-5m.onnx` — Maia3 Small 5M, 24,193,094 bytes,
-  SHA-256 `b0f07b997448d286e26608fa574cfbc13d43f6bd73221324d5314f8139fc54ac`.
-- `ort/` — ONNX Runtime Web loader.
+- `models/maia3-5m.onnx` — Maia3 Small 5M.
+- `ort/ort-wasm-simd-threaded.mjs` — ONNX Runtime Web loader.
 - `icons/` — extension icons.
 
 `scripts/build-local.mjs` copies these files into `dist/`. No model or engine download is

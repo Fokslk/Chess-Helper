@@ -5,3 +5,4 @@ release/
 .vscode/
 *.log
 smoke-*.png
+vendor/runtime/

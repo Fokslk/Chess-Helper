@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build-local.mjs",
     "build:local": "node scripts/build-local.mjs",
+    "prepare:assets": "node scripts/prepare-assets.mjs",
     "test": "vitest run tests/unit",
     "check": "npm run typecheck && npm test && npm run build",
     "check:smoke": "node scripts/smoke-local.mjs",

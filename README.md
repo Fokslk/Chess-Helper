@@ -45,14 +45,28 @@ Chess Helper — форк **AI Chess Assist 0.3.3** (Rayzerax Interactive, AGPL-
 
 ```powershell
 npm ci
+npm run prepare:assets
 npm run build
 ```
+
+`prepare:assets` копирует движки, модель Maia3, ONNX Runtime и иконки из локальной
+распакованной копии AI Chess Assist 0.3.3 в `vendor/runtime`. По умолчанию скрипт ищет её
+в `../ai-chess-assist-src/unpacked`; другой путь можно указать через `ACA_SOURCE_DIR`:
+
+```powershell
+$env:ACA_SOURCE_DIR = 'D:\ai-chess-assist\unpacked'
+npm run prepare:assets
+```
+
+Бинарные ресурсы оригинального расширения не входят в репозиторий и не публикуются в нём.
+`vendor/runtime` добавлен в `.gitignore`.
 
 Готовая распакованная сборка появится в `dist/`. Загружать в Chrome нужно именно её.
 
 ## Сборка и проверки
 
 ```powershell
+npm run prepare:assets
 npm run typecheck
 npm test
 npm run build
@@ -63,9 +77,9 @@ npm run check:menu
 ```
 
 `scripts/build-local.mjs` собирает workspace, `content.js`, `background.js` и `native.js`,
-затем копирует движки, модель Maia3, ONNX Runtime и иконки из `vendor/runtime`. Сеть при
-сборке не используется. Проверочные скрипты запускают Chromium через Playwright с временным
-профилем и не трогают основной профиль браузера.
+затем копирует движки, модель Maia3, ONNX Runtime и иконки из локальной папки
+`vendor/runtime`. Сеть при сборке не используется. Проверочные скрипты запускают Chromium
+через Playwright с временным профилем и не трогают основной профиль браузера.
 
 ## Структура
 
@@ -80,8 +94,9 @@ src/ui/                     плавающая панель и рабочая о
 src/background.ts           service worker
 src/content.ts              content script и оверлей
 scripts/build-local.mjs     сборка бесплатной локальной версии
+scripts/prepare-assets.mjs  копирование локальных runtime-ассетов
 tests/unit/                 проверки оверлея и миграции настроек
-vendor/runtime/             Stockfish, Maia3 5M, ONNX Runtime и иконки
+vendor/runtime/             локальные ассеты, не входят в Git
 ```
 
 ## Приватность

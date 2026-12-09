@@ -5,7 +5,10 @@ import path from 'node:path';
 const vendor = process.env.ACA_VENDOR_DIR || 'vendor/runtime';
 const dist = 'dist';
 
-if (!fs.existsSync(vendor)) throw new Error(`Runtime assets not found: ${vendor}`);
+if (!fs.existsSync(vendor))
+  throw new Error(
+    `Runtime assets not found: ${vendor}. Run npm run prepare:assets or set ACA_VENDOR_DIR.`,
+  );
 
 fs.rmSync(dist, { recursive: true, force: true });
 

@@ -46,6 +46,7 @@ import { effectivePlaystyle, playstylePick } from './training/playstyles';
 import { StudyExtras, useStudyExtras } from './ui/StudyExtras';
 import { PlaystyleControl, StudySwitch } from './ui/StudyControls';
 import { installedBuild } from './runtime/lifetime';
+import { streamerKey, streamerModeFrom } from './settings/streamer';
 import './style.css';
 import './ui/training.css';
 const embedded = window.parent !== window || new URLSearchParams(location.search).has('embedded');
@@ -65,6 +66,30 @@ const navGroups: { title: string; items: Section[] }[] = [
   { title: 'CONFIGURE', items: ['Engine', 'Appearance'] },
   { title: 'SYSTEM', items: ['Settings'] },
 ];
+function useStreamerMode() {
+  const [streamer, setStreamer] = useState(false);
+  useEffect(() => {
+    if (!globalThis.chrome?.storage) return;
+    let alive = true;
+    void chrome.storage.local.get(streamerKey).then((result) => {
+      if (alive) setStreamer(streamerModeFrom(result[streamerKey]));
+    });
+    const onChange: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (
+      changes,
+      area,
+    ) => {
+      if (area === 'local' && changes[streamerKey])
+        setStreamer(streamerModeFrom(changes[streamerKey].newValue));
+    };
+    chrome.storage.onChanged.addListener(onChange);
+    return () => {
+      alive = false;
+      chrome.storage.onChanged.removeListener(onChange);
+    };
+  }, []);
+  return streamer;
+}
+
 function App() {
   const practice = useRef<PracticeController>(undefined);
   if (!practice.current) practice.current = new PracticeController();
@@ -162,7 +187,8 @@ function App() {
   );
   const available =
     loaded && !backgroundSuspended && (!embedded || context.allowed || !!context.settlingFen);
-  const enabled = available && settings.enabled;
+  const streamer = useStreamerMode();
+  const enabled = available && settings.enabled && !streamer;
   const humanMode = settings.analysisMode === 'human';
   const objective = settings.analysisMode !== 'human' || settings.humanComparison;
   const objectiveAvailable = available && objective;
@@ -621,6 +647,7 @@ function App() {
       <FloatingPanel
         context={context}
         settings={settings}
+        streamer={streamer}
 
         study={study}
         searchDepth={budget.depth}

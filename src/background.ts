@@ -1,8 +1,12 @@
 import { libraryKey, readLibrary, updateLibrary } from './chess/library';
 import { registerToolbar } from './runtime/toolbar-action';
 import { registerReviewLibrary } from './review/broker';
+import { toggleStreamerMode } from './settings/streamer';
 registerReviewLibrary();
 registerToolbar();
+chrome.commands.onCommand.addListener((command) => {
+  if (command === 'toggle-streamer') void toggleStreamerMode();
+});
 let libraryUpdates = Promise.resolve();
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (

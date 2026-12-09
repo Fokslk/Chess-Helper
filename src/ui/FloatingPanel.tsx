@@ -18,6 +18,7 @@ import { ShortcutSettings } from './ShortcutSettings';
 import { FirstUseGuide } from './FirstUseGuide';
 import { StudyLibrary, useStudyLibrary } from './StudyLibrary';
 import { shortcutAction } from '../settings/shortcuts';
+import { streamerKey } from '../settings/streamer';
 import { profiles } from '../engine/performance';
 import type { EngineDiagnostics } from '../types';
 import { installedBuild } from '../runtime/lifetime';
@@ -30,6 +31,7 @@ import './floating.css';
 interface Props {
   context: PageContext;
   settings: Settings;
+  streamer: boolean;
   analysis?: Analysis;
   study: ReturnType<typeof useStudyExtras>;
   searchDepth: number;
@@ -48,6 +50,7 @@ const post = (data: object) => parent.postMessage({ type: 'aca-panel', ...data }
 export function FloatingPanel({
   context,
   settings,
+  streamer,
   analysis,
   study,
   searchDepth,
@@ -278,6 +281,18 @@ export function FloatingPanel({
           onClick={() => changeLayout({ collapsed: !layout.collapsed })}
         >
           {layout.collapsed ? '+' : '−'}
+        </button>
+        <button
+          className={`icon-button ${streamer ? 'selected-button' : ''}`}
+          aria-label={streamer ? 'Disable streamer mode' : 'Enable streamer mode'}
+          title={
+            streamer
+              ? 'Show hints again (Ctrl+Shift+H)'
+              : 'Hide hints and panel for screen sharing (Ctrl+Shift+H)'
+          }
+          onClick={() => void chrome.storage.local.set({ [streamerKey]: !streamer })}
+        >
+          <Icon name={streamer ? 'streamerOff' : 'streamer'} size={14} />
         </button>
         <button
           className="icon-button"

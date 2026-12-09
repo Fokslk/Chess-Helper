@@ -1,6 +1,6 @@
 ﻿{
   "name": "chess-helper",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Local chess analysis for Chess.com and Lichess with Stockfish and Maia3. No account or cloud.",
   "private": true,
   "scripts": {
@@ -15,7 +15,8 @@
     "check:smoke": "node scripts/smoke-local.mjs",
     "check:workspace": "node scripts/check-local.mjs",
     "check:panel": "node scripts/check-panel.mjs",
-    "check:menu": "node scripts/check-menu.mjs"
+    "check:menu": "node scripts/check-menu.mjs",
+    "check:streamer": "node scripts/check-streamer.mjs"
   },
   "keywords": [
     "chrome-extension",

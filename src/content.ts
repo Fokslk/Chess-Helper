@@ -2,6 +2,7 @@ import { installedBuild, RuntimeLifetime } from './runtime/lifetime';
 import { readContext, getBoard } from './platforms/adapters';
 import { overlaySvg, whitePercent } from './rendering/overlay';
 import { defaults, sanitize } from './settings/storage';
+import { streamerKey, streamerModeFrom } from './settings/streamer';
 import type { Analysis, Settings } from './types';
 import { defaultLayout, panelKey, panelRect, sanitizeLayout } from './panel/layout';
 import { PositionTracker, type NativePosition } from './chess/recognition';
@@ -93,6 +94,7 @@ function persistLayout(immediate = false) {
   );
 }
 let settings: Settings = { ...defaults };
+let streamerMode = false;
 let analysis: Analysis | undefined;
 let host: HTMLDivElement | undefined;
 let frame: HTMLIFrameElement | undefined;
@@ -175,11 +177,21 @@ function position() {
   const c = context();
   const board = getBoard(document);
   gameRecords.inspect(c, nativePosition, board);
+  if (host) host.dataset.streamer = streamerMode ? 'on' : 'off';
   if (lastAllowed && !c.allowed && !c.settlingFen)
     frame?.contentWindow?.postMessage({ type: 'aca-board-unavailable' }, lifetime.origin);
   if (lastFen !== c.fen || !c.allowed || !settings.enabled) analysis = undefined;
   lastFen = c.fen || '';
   lastAllowed = c.allowed || !!c.settlingFen;
+  if (streamerMode) {
+    if (overlay) {
+      overlay.style.display = 'none';
+      overlay.innerHTML = '';
+    }
+    if (bar) bar.style.display = 'none';
+    if (frame) frame.style.display = 'none';
+    return;
+  }
   if (!board || !c.allowed) {
     if (overlay) {
       overlay.style.display = 'none';
@@ -277,6 +289,10 @@ const onMessage: Parameters<typeof chrome.runtime.onMessage.addListener>[0] = (
   if (sender.id !== lifetime.id) return;
   if (message?.type === 'aca-launch-panel') {
     if (!loaded || message.build !== installedBuild || Date.now() > message.expires) return;
+    if (streamerMode) {
+      streamerMode = false;
+      void lifetime.run(() => chrome.storage.local.set({ [streamerKey]: false }));
+    }
     layout.visible = message.show === true || !layout.visible;
     mount();
     position();
@@ -355,11 +371,17 @@ window.addEventListener(
 );
 void lifetime
   .run(() =>
-    chrome.storage.local.get(['preferences', 'aca-review-recording', panelKey(location.hostname)]),
+    chrome.storage.local.get([
+      'preferences',
+      'aca-review-recording',
+      streamerKey,
+      panelKey(location.hostname),
+    ]),
   )
   .then((r) => {
     if (!r || !lifetime.alive()) return;
     settings = sanitize(r.preferences);
+    streamerMode = streamerModeFrom(r[streamerKey]);
     gameRecords.recording = r['aca-review-recording'] === true;
     layout = sanitizeLayout(r[panelKey(location.hostname)]);
     loaded = true;
@@ -369,6 +391,10 @@ void lifetime
   });
 const onStorage: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, area) => {
   if (!lifetime.alive()) return;
+  if (area === 'local' && changes[streamerKey]) {
+    streamerMode = streamerModeFrom(changes[streamerKey].newValue);
+    position();
+  }
   if (area === 'local' && changes['aca-review-recording'])
     gameRecords.recording = changes['aca-review-recording'].newValue === true;
   if (area === 'local' && changes.preferences) {

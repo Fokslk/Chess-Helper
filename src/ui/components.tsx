@@ -108,6 +108,18 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
       </>
     ),
     close: <path d="m6 6 12 12M6 18 18 6" />,
+    streamer: (
+      <>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    ),
+    streamerOff: (
+      <>
+        <path d="m3 3 18 18" />
+        <path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.1 3.7M6.4 6.4C3.5 8.3 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1" />
+      </>
+    ),
     grip: (
       <>
         <path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" strokeWidth="3" />

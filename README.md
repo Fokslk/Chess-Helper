@@ -3,14 +3,8 @@
 Локальный шахматный помощник для Chrome: Stockfish и Maia3 считают позицию прямо на вашем
 устройстве. Без аккаунта, подписки, телеметрии и облачных движков.
 
-Текущая версия: **0.3.4**. Готовые сборки — в [релизах GitHub](https://github.com/Fokslk/Chess-Helper/releases),
+Готовые сборки — в [релизах GitHub](https://github.com/Fokslk/Chess-Helper/releases),
 история изменений — в [CHANGELOG.md](CHANGELOG.md).
-
-Chess Helper — форк **AI Chess Assist 0.3.3** (Rayzerax Interactive, AGPL-3.0-or-later).
-Платный тир, аккаунты, биллинг и серверная часть удалены; остались только локальные
-бесплатные функции. Проект не связан с Rayzerax Interactive.
-
-![Рабочая область Chess Helper](docs/workspace.png)
 
 ## Что умеет
 
@@ -42,24 +36,6 @@ Chess Helper — форк **AI Chess Assist 0.3.3** (Rayzerax Interactive, AGPL-
 ### Из исходников
 
 Нужен Node.js 22.18 или новее.
-
-```powershell
-npm ci
-npm run prepare:assets
-npm run build
-```
-
-`prepare:assets` копирует движки, модель Maia3, ONNX Runtime и иконки из локальной
-распакованной копии AI Chess Assist 0.3.3 в `vendor/runtime`. По умолчанию скрипт ищет её
-в `../ai-chess-assist-src/unpacked`; другой путь можно указать через `ACA_SOURCE_DIR`:
-
-```powershell
-$env:ACA_SOURCE_DIR = 'D:\ai-chess-assist\unpacked'
-npm run prepare:assets
-```
-
-Бинарные ресурсы оригинального расширения не входят в репозиторий и не публикуются в нём.
-`vendor/runtime` добавлен в `.gitignore`.
 
 Готовая распакованная сборка появится в `dist/`. Загружать в Chrome нужно именно её.
 
@@ -120,20 +96,3 @@ vendor/runtime/             локальные ассеты, не входят �
 - Правила Chess.com и Lichess запрещают подсказки в партиях с людьми. Используйте
   расширение для анализа, разбора и тренировки, а не для игры против людей.
 
-## Лицензия
-
-Приложение распространяется по **AGPL-3.0-or-later**. Исходный код форка доступен в этом
-репозитории. Оригинальный AI Chess Assist 0.3.3 — copyright (c) 2026 Rayzerax Interactive.
-
-Stockfish распространяется по GPL-3.0-or-later, Maia3 — по AGPL-3.0, ONNX Runtime — по MIT.
-Полные тексты и уведомления лежат в `public/licenses/` и попадают в сборку. Подробнее —
-в [LICENSES.md](LICENSES.md).
-
-## Статус
-
-Версия 0.3.4: бесплатный локальный тир, до шести линий в панели и на доске,
-обновлённое меню и панель. Исправлен старый трёхаррочный лимит оверлея и миграция
-сохранённых настроек с тремя линиями.
-Сборка проверена в Chromium: рабочая область, плавающая панель, все разделы настроек,
-запуск Stockfish и отсутствие ошибок в консоли. Живые Chess.com и Lichess требуют ручной
-проверки после изменений вёрстки площадок.

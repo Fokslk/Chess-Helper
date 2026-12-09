@@ -1,0 +1,37 @@
+{
+  "engines": {
+    "lite": {
+      "init": 132,
+      "nps": 676471,
+      "strength": "Practice target 1320–3190 Elo."
+    },
+    "sf18": {
+      "init": 236,
+      "nps": 1053313,
+      "strength": "Practice target 1320–3190 Elo."
+    },
+    "sf11": {
+      "init": 1070,
+      "nps": 946500,
+      "strength": "Practice skill 0–20; Elo calibration unavailable."
+    },
+    "full": {
+      "init": 672,
+      "nps": 410633,
+      "strength": "Practice target 1320–3190 Elo."
+    },
+    "threaded": {
+      "init": 1221,
+      "nps": 813061,
+      "strength": "Practice target 1320–3190 Elo."
+    }
+  },
+  "humans": {
+    "maia3": {
+      "inference": 28
+    },
+    "maia3-23m": {
+      "inference": 99
+    }
+  }
+}

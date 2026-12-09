@@ -1,0 +1,44 @@
+:root {
+  color-scheme: dark light;
+  font:
+    15px/1.7 system-ui,
+    sans-serif;
+  background: #211b17;
+  color: #eee7dc;
+}
+main {
+  max-width: 800px;
+  margin: 50px auto;
+  padding: 0 24px 50px;
+}
+h1 {
+  font-size: 30px;
+}
+h2 {
+  font-size: 20px;
+  margin-top: 32px;
+}
+a {
+  color: #d9bc8e;
+}
+p {
+  color: #d1c6b8;
+}
+strong {
+  color: #fff;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    background: #faf7f2;
+    color: #28231c;
+  }
+  p {
+    color: #51483e;
+  }
+  a {
+    color: #705127;
+  }
+  strong {
+    color: #211b17;
+  }
+}

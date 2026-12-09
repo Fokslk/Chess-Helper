@@ -1,0 +1,588 @@
+.panel-document,
+.panel-document body,
+.panel-document #root {
+  height: 100%;
+  overflow: hidden;
+}
+.floating-panel.integrated-panel {
+  /* Cross-origin frames can report a larger layout viewport than the space they occupy. */
+  width: min(100%, var(--panel-frame-width, 100%));
+  height: min(100vh, var(--panel-frame-height, 100vh));
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 0;
+}
+.integrated-panel .float-header {
+  flex-shrink: 0;
+  padding: 7px;
+  gap: 5px;
+}
+.integrated-panel .float-header > svg:first-child {
+  width: 10px;
+}
+.integrated-panel .float-header > b {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.integrated-panel .float-header > .icon-button {
+  width: 22px;
+  flex-shrink: 0;
+}
+.integrated-panel .float-context {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 9px;
+  gap: 5px;
+  min-width: 0;
+}
+.context-local {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 7px;
+  color: var(--faint);
+  letter-spacing: 1px;
+}
+.integrated-panel .float-context[data-allowed='false'] svg {
+  color: var(--muted);
+}
+.panel-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.panel-tabs button {
+  flex-direction: row;
+  min-height: 26px;
+  width: 100%;
+  font-size: 10px;
+  padding: 5px 3px;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 5px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.panel-tabs button.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.panel-tabs small {
+  font-size: 6px;
+  align-self: center;
+  opacity: 0.7;
+}
+.integrated-panel .float-body {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 11px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.integrated-panel .float-score > strong {
+  font-size: 25px;
+}
+.integrated-panel .float-score {
+  gap: 7px;
+}
+.integrated-panel .float-tools {
+  flex-shrink: 0;
+  padding: 8px 17px 9px 10px;
+  margin: 0;
+  border-top: 1px solid var(--border);
+  gap: 5px;
+}
+.integrated-panel .float-tools button {
+  font-size: 9px;
+  padding: 4px;
+}
+.integrated-panel .variation {
+  padding: 8px 0;
+}
+.integrated-panel .setting-row {
+  margin: 0;
+  padding: 10px 0;
+  gap: 10px;
+}
+.integrated-panel .setting-row strong {
+  font-size: 11px;
+}
+.integrated-panel .setting-row select {
+  font-size: 10px;
+  padding: 4px 6px;
+  max-width: 130px;
+}
+.integrated-panel .color-pickers {
+  padding: 10px 0 0;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.integrated-panel .color-pickers label {
+  font-size: 10px;
+  gap: 7px;
+}
+.integrated-panel .range-row {
+  margin: 13px 0;
+}
+.integrated-panel .panel-note {
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 9px 0;
+}
+.panel-metrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 7px;
+  color: var(--faint);
+  font-size: 9px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.panel-metrics b {
+  font-weight: 500;
+  color: var(--muted);
+}
+.panel-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0;
+}
+.panel-actions button {
+  font-size: 10px;
+  padding: 6px 8px;
+}
+.copy-text-fallback {
+  width: 100%;
+}
+.copy-text-fallback textarea {
+  display: block;
+  width: 100%;
+  min-height: 6em;
+}
+.panel-actions > span {
+  font-size: 9px;
+  margin-left: auto;
+}
+.presets-compact button {
+  flex: 1;
+}
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0;
+}
+.panel-heading h3 {
+  font-size: 11px;
+  font-weight: 600;
+}
+.panel-evaluation {
+  font-size: 15px;
+  color: var(--accent);
+  font-weight: 500;
+}
+.integrated-panel .completed-review {
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+  padding-top: 4px;
+}
+.completed-review textarea {
+  resize: vertical;
+  min-height: 70px;
+  max-height: 200px;
+  width: 100%;
+  font:
+    10px/1.6 ui-monospace,
+    monospace;
+  padding: 8px;
+}
+.integrated-panel .review-results {
+  padding: 6px 0;
+  gap: 5px;
+}
+.panel-game-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font:
+    10px/1.8 ui-monospace,
+    monospace;
+  color: var(--muted);
+}
+.panel-future {
+  padding: 14px 1px;
+}
+.panel-future svg {
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.panel-future h3 {
+  font-size: 12px;
+}
+.panel-future p {
+  font-size: 10px;
+  line-height: 1.8;
+  margin: 8px 0;
+}
+.panel-resize {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  padding: 0;
+  color: var(--faint);
+  touch-action: none;
+  z-index: 2;
+}
+.integrated-panel.expanded .variation p {
+  white-space: normal;
+  overflow: visible;
+}
+.integrated-panel details {
+  font-size: 10px;
+  margin-top: 12px;
+}
+.integrated-panel summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.integrated-panel .empty-state {
+  font-size: 10px;
+  padding: 14px 0;
+}
+.integrated-panel .error {
+  overflow-wrap: anywhere;
+}
+.panel-diagnostics dl {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 7px;
+  font-size: 9px;
+  line-height: 1.6;
+}
+.panel-diagnostics dt {
+  color: var(--muted);
+}
+.panel-diagnostics dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.panel-diagnostics code {
+  font-size: 9px;
+  white-space: pre-wrap;
+}
+[data-density='compact'] .integrated-panel .variation {
+  padding: 5px 0;
+}
+[data-density='compact'] .integrated-panel .setting-row {
+  padding: 7px 0;
+}
+
+.study-mode-selectors,
+.study-quick {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.study-mode-selectors {
+  padding: 7px 8px 0;
+  flex-shrink: 0;
+}
+.study-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
+.study-chip[aria-pressed='true'] {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+.study-chip svg,
+.study-toolbar svg {
+  flex: none;
+  color: var(--feature-blue);
+}
+.study-chip.engine svg,
+.study-chip.arrow svg {
+  color: var(--feature-green);
+}
+.study-chip.human svg {
+  color: var(--feature-cyan);
+}
+.study-chip.neural svg,
+.study-chip.trap svg {
+  color: var(--feature-violet);
+}
+.study-chip.book svg,
+.study-chip.style svg {
+  color: var(--feature-bronze);
+}
+.study-chip.threat svg {
+  color: var(--feature-orange);
+}
+.integrated-panel .float-header > b {
+  font-size: 13px;
+}
+.recommended-move {
+  display: grid;
+  gap: 2px;
+}
+.recommended-move strong {
+  font-size: 24px;
+  line-height: 1;
+}
+.recommended-move small {
+  color: var(--muted);
+}
+.study-toolbar {
+  align-items: stretch;
+  margin-bottom: 6px;
+}
+.study-toolbar button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+}
+.study-result {
+  border-left: 2px solid var(--feature-violet);
+  padding: 6px 8px;
+  margin: 6px 0;
+  background: var(--surface);
+}
+.study-result.openings {
+  border-color: var(--feature-bronze);
+}
+.study-result p,
+.study-result dl,
+.study-result ul {
+  margin: 4px 0;
+  font-size: 11px;
+}
+.study-result ul {
+  list-style: none;
+  padding: 0;
+}
+.study-result li {
+  display: flex;
+  gap: 6px;
+  padding-block: 3px;
+}
+.study-result li strong {
+  min-width: 32px;
+}
+.study-result dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 3px 8px;
+}
+.study-result dd {
+  margin: 0;
+}
+.study-result dt {
+  color: var(--muted);
+}
+.advanced-engine {
+  margin: 6px 0;
+}
+
+/* Size is local to this panel. The host still clamps its frame to the browser viewport. */
+.integrated-panel {
+  --ui-text: calc(15px * var(--panel-scale, 1));
+  --ui-control: calc(14px * var(--panel-scale, 1));
+  font-size: var(--ui-text);
+  color: var(--text);
+}
+.integrated-panel .float-header {
+  padding: 8px 11px;
+  gap: 7px;
+  min-height: 52px;
+}
+.integrated-panel .float-header > b {
+  font-size: calc(18px * var(--panel-scale, 1));
+  font-weight: 850;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.integrated-panel .float-header > .icon-button {
+  width: 30px;
+  height: 32px;
+  padding: 4px;
+}
+.integrated-panel .float-context {
+  font-size: calc(12px * var(--panel-scale, 1));
+  padding: 8px 12px;
+}
+.integrated-panel {
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+}
+.integrated-panel .panel-tabs {
+  gap: 5px;
+  padding: 6px 10px;
+  border-width: 1.5px;
+}
+.integrated-panel button:not(.panel-resize),
+.integrated-panel select {
+  font-size: var(--ui-control);
+  font-weight: 650;
+}
+.integrated-panel .panel-tabs button {
+  min-height: 37px;
+}
+.integrated-panel .panel-tabs button.active,
+.integrated-panel .study-chip[aria-pressed='true'] {
+  color: var(--selected-text);
+  border: 1.5px solid var(--accent);
+  background: var(--selected-bg);
+}
+.integrated-panel .study-mode-selectors,
+.integrated-panel .study-quick {
+  gap: 6px;
+}
+.integrated-panel .study-mode-selectors {
+  padding: 9px 10px 1px;
+}
+.integrated-panel .study-chip {
+  min-height: 41px;
+  padding: 6px 5px;
+  border-width: 1.5px;
+}
+.integrated-panel .float-body {
+  padding: 12px 14px;
+  overflow-x: hidden;
+}
+.integrated-panel .setting-row {
+  min-height: 44px;
+}
+.integrated-panel .setting-row strong,
+.integrated-panel .panel-note,
+.integrated-panel .study-result p,
+.integrated-panel .study-result li,
+.integrated-panel .study-result dl,
+.integrated-panel details,
+.integrated-panel .pv-heading b {
+  font-size: var(--ui-text);
+}
+.integrated-panel .panel-note {
+  line-height: 1.38;
+}
+.integrated-panel .setting-row select {
+  max-width: 56%;
+  min-height: 35px;
+  border-width: 1.5px;
+}
+.integrated-panel .float-tools {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 9px 0;
+  gap: 6px;
+}
+.integrated-panel .float-tools button {
+  min-height: 36px;
+  padding: 5px 8px;
+  border-width: 1.5px;
+}
+.integrated-panel .float-tools .discord-link {
+  min-width: 40px;
+}
+.integrated-panel .pv-move {
+  font-size: calc(13px * var(--panel-scale, 1));
+  min-height: 29px;
+}
+.integrated-panel .panel-metrics,
+.integrated-panel .pv-heading small {
+  font-size: calc(11px * var(--panel-scale, 1));
+}
+.integrated-panel .status-badge {
+  font-size: calc(11px * var(--panel-scale, 1));
+}
+.integrated-panel .float-score {
+  flex-wrap: wrap;
+  padding-block: 10px;
+}
+.integrated-panel .support-link {
+  font-size: var(--ui-control);
+}
+.integrated-panel .panel-resize {
+  width: 19px;
+  height: 19px;
+}
+[data-density='compact'] .integrated-panel .study-chip {
+  min-height: 34px;
+}
+[data-density='compact'] .integrated-panel .panel-tabs button {
+  min-height: 32px;
+}
+[data-density='expanded'] .integrated-panel .float-body {
+  padding-block: 18px;
+}
+[data-density='expanded'] .integrated-panel .setting-row {
+  min-height: 52px;
+}
+.integrated-panel input[type='search'] {
+  max-width: 60%;
+}
+
+@container (max-width: 355px) {
+  .integrated-panel .study-mode-selectors,
+  .integrated-panel .study-quick {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .integrated-panel .float-header {
+    gap: 3px;
+    padding-inline: 6px;
+  }
+  .integrated-panel .float-header > b {
+    font-size: calc(16px * var(--panel-scale, 1));
+  }
+  .integrated-panel .float-header > .icon-button {
+    width: 24px;
+  }
+  .integrated-panel .float-header > svg:first-child {
+    display: none;
+  }
+  .integrated-panel .float-body {
+    padding-inline: 9px;
+  }
+}
+@container (max-height: 375px) {
+  .integrated-panel .study-mode-selectors {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+  .integrated-panel .study-mode-selectors svg {
+    display: none;
+  }
+  .integrated-panel .study-mode-selectors .study-chip {
+    min-height: 31px;
+  }
+}

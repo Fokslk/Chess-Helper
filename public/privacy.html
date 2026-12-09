@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chess Helper — Privacy & local data</title>
+    <link rel="stylesheet" href="privacy.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Privacy &amp; local data</h1>
+      <p>Chess Helper 0.3.3 · local free build · based on AI Chess Assist by Rayzerax Interactive</p>
+      <h2>Everything runs on your device</h2>
+      <p>
+        This build contains the free local tier only. There is no account system, no subscription,
+        no entitlement check and no vendor service. Stockfish and Maia3 run locally as Web Workers.
+        Preferences and panel placement use Chrome local storage. Saved positions, favourite
+        openings and optional recent studies stay in Chrome local storage. Model data uses
+        IndexedDB. Imported games and completed reviews also stay on your device. Chrome sync is not
+        used. This extension contains no telemetry, advertising or tracking SDK, and it makes no
+        request to the developer’s servers.
+      </p>
+      <h2>Chess platform integrations</h2>
+      <p>
+        Content scripts run only on chess.com, www.chess.com and lichess.org. They read the current
+        board, legal position and history, orientation and game result to identify the position
+        and align the overlay. Analysis runs locally when the visible standard-chess board matches a
+        verified position on either supported site. This includes live game boards.
+        The Game Review library saves complete game records, player names when available and local
+        review results in this browser. For a finished game with no usable page record, it can read
+        a public Lichess game export by public game ID or a Chess.com monthly archive by player and
+        month. These requests go to the chess platform without account credentials. Local move
+        recording is optional. Set the library limit or delete games under Recent games. Game Review
+        does not send games anywhere else.
+      </p>
+      <p>
+        When you click the toolbar icon, Chrome grants temporary access to the active tab URL.
+        The extension uses it locally to choose the welcome or reconnection screen. It does not
+        store or send that URL and refreshes the page only if you choose Refresh current page.
+      </p>
+      <h2>Your controls and retention</h2>
+      <p>
+        Disable either platform integration in Settings. Clear local reviews/history and reset
+        preferences there; remove the Maia3 model in Engine. Removing the extension clears its
+        browser-managed local data. Nothing is retained outside this browser profile.
+      </p>
+      <p>
+        Chess Helper's use of information received from Google APIs adheres to the
+        <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use"
+          >Chrome Web Store User Data Policy</a
+        >, including the Limited Use requirements. Current data use is limited to the chess-study
+        features described here.
+      </p>
+      <h2>Licenses and source</h2>
+      <p>
+        Chess Helper is a modified fork of AI Chess Assist 0.3.3 by Rayzerax Interactive, with the
+        paid tier and the account service removed. The application is AGPL-3.0-or-later.
+        <a href="licenses/THIRD_PARTY_NOTICES.txt">Third-party notices</a>,
+        <a href="licenses/Stockfish-GPL-3.0.txt">Stockfish GPL</a> and
+        <a href="licenses/Maia3-AGPL-3.0.txt">Maia AGPL</a> are bundled and available offline.
+        The corresponding source is published at
+        <a href="https://github.com/Fokslk/Chess-Helper">github.com/Fokslk/Chess-Helper</a>.
+      </p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,248 @@
+.asset-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+.asset-row small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.asset-row input[type='file'] {
+  width: 100%;
+  max-width: 100%;
+  font-size: 11px;
+  color: var(--muted);
+}
+.asset-row input::file-selector-button {
+  background: var(--hover);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 5px 8px;
+  margin-right: 8px;
+  cursor: pointer;
+}
+.intelligence {
+  min-width: 0;
+}
+.intelligence > .panel-note,
+.practice > .panel-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 9px 0;
+}
+.human-moves {
+  display: grid;
+  gap: 5px;
+  margin: 9px 0 14px;
+}
+.human-moves > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  background: var(--subtle);
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.human-moves span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.training-candidate {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left: 2px solid var(--accent);
+  padding: 7px 10px;
+  margin: 8px 0;
+  background: var(--subtle);
+}
+.training-candidate small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.style-control {
+  margin: 12px 0;
+}
+.style-presets {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+  margin: 6px 0;
+}
+.style-presets button {
+  flex: 1;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--muted);
+  background: var(--subtle);
+}
+.style-presets button.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.style-control > small,
+.strength > small {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.5;
+  display: block;
+  margin: 5px 0;
+}
+.practice {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+}
+.practice summary {
+  font-size: 12px;
+  color: var(--accent);
+  cursor: pointer;
+}
+.practice fieldset {
+  padding: 0;
+  margin: 12px 0;
+  border: 0;
+  min-width: 0;
+}
+.practice fieldset:disabled {
+  opacity: 0.6;
+}
+.practice-players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.practice-players > div {
+  min-width: 0;
+}
+.practice-players label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+.practice-players select {
+  width: 100%;
+  min-width: 0;
+}
+.strength {
+  margin-top: 12px;
+}
+.strength input[type='number'] {
+  width: 100%;
+  box-sizing: border-box;
+}
+.strength-buttons {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 8px 0;
+}
+.strength-buttons button {
+  background: var(--hover);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 7px;
+  font-size: 16px;
+}
+.strength-buttons input {
+  width: 20px;
+  min-width: 20px;
+  flex: 1;
+}
+.strength > label:has(input[type='checkbox']) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-size: 11px;
+}
+.practice .panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.practice [role='status'] {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 9px 0;
+}
+.community-settings {
+  display: grid;
+  gap: 7px;
+  padding: 10px 0;
+}
+.community-settings label {
+  display: grid;
+  gap: 7px;
+}
+.community-settings input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.community-link {
+  font-size: 9px;
+  color: var(--accent);
+  text-decoration: none;
+  margin-right: auto;
+  align-self: center;
+}
+.integrated-panel .asset-row small,
+.integrated-panel .human-moves span,
+.integrated-panel .training-candidate small {
+  font-size: 9px;
+}
+.integrated-panel .human-moves > div {
+  padding: 5px 6px;
+}
+.integrated-panel .intelligence > .panel-note {
+  font-size: 9px;
+}
+.integrated-panel .style-control {
+  margin: 8px 0;
+}
+.integrated-panel .community-settings {
+  font-size: 10px;
+}
+.integrated-panel .asset-row input[type='file'] {
+  font-size: 9px;
+}
+@media (max-width: 520px) {
+  .practice-players {
+    grid-template-columns: 1fr;
+  }
+  .practice {
+    padding: 10px;
+  }
+  .human-moves > div {
+    gap: 4px;
+  }
+  .human-moves span {
+    font-size: 10px;
+  }
+}
+
+.provider-lock {
+  color: #e7bb66;
+  border-color: #9a773d;
+}
+.human-key {
+  color: #dfa8fc;
+}
+.strength-buttons input[type='number'] {
+  text-align: center;
+  min-width: 3.5rem;
+}
+.strength-buttons button {
+  min-width: 2.25rem;
+  font-size: 1.4rem;
+  line-height: 1;
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chess Helper</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="./icons/32.png" alt="" width="32" height="32" />
+        <strong>Chess Helper</strong>
+      </header>
+      <section id="welcome" hidden>
+        <h1>Open a chess board</h1>
+        <p>Use the floating panel on Chess.com and Lichess, or practice on your local board.</p>
+        <nav class="destinations" aria-label="Chess websites and local practice">
+          <a href="https://www.chess.com/analysis" target="_blank" rel="noopener noreferrer"
+            >Open Chess.com</a
+          >
+          <a href="https://lichess.org/analysis" target="_blank" rel="noopener noreferrer"
+            >Open Lichess</a
+          >
+          <a class="full" href="./index.html" target="_blank" rel="noopener"
+            >Open local practice workspace</a
+          >
+        </nav>
+      </section>
+      <section id="recovery" hidden>
+        <h1>Reconnect to this chess page</h1>
+        <p>
+          The extension couldn’t connect. Refresh when you’re ready, or retry without reloading the
+          page.
+        </p>
+        <div class="destinations">
+          <button type="button" class="primary" id="refresh">Refresh current page</button>
+          <button type="button" id="retry">Retry connection</button>
+        </div>
+      </section>
+      <p id="status" role="status">Checking the current tab…</p>
+      <footer>
+        <a
+          id="discord"
+          href="https://discord.gg/APmjnjKhx"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Join Discord"
+          title="Join Discord"
+          hidden
+        >
+          <img id="discord-icon" alt="" width="21" height="21" />
+        </a>
+      </footer>
+    </main>
+    <script type="module" src="/src/toolbar.ts"></script>
+  </body>
+</html>

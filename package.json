@@ -1,0 +1,57 @@
+﻿{
+  "name": "chess-helper",
+  "version": "0.3.3",
+  "description": "Local chess analysis for Chess.com and Lichess with Stockfish and Maia3. No account or cloud.",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write src scripts *.json *.ts *.html",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build-local.mjs",
+    "build:local": "node scripts/build-local.mjs",
+    "check": "npm run typecheck && npm run build",
+    "check:smoke": "node scripts/smoke-local.mjs",
+    "check:workspace": "node scripts/check-local.mjs",
+    "check:panel": "node scripts/check-panel.mjs",
+    "check:menu": "node scripts/check-menu.mjs"
+  },
+  "keywords": [
+    "chrome-extension",
+    "chess",
+    "chess-com",
+    "lichess",
+    "stockfish",
+    "maia3",
+    "manifest-v3",
+    "local-first",
+    "privacy",
+    "typescript",
+    "react",
+    "vite"
+  ],
+  "author": "Fokslk",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "onnxruntime-web": "1.31.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "stockfish": "19.0.1",
+    "stockfish11": "npm:stockfish@11.0.0",
+    "stockfish18": "npm:stockfish@18.0.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/chrome": "^0.3.7",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "prettier": "^3.10.1",
+    "sharp": "^0.35.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

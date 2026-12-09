@@ -214,11 +214,8 @@ function position() {
     });
     overlayError = false;
     try {
-      const overlaySettings = {
-        ...settings,
-        multiPv: Math.min(3, settings.multiPv),
-      };
-      const markup = overlaySvg(current, overlaySettings, c.orientation, 'aca-host');
+      // The board overlay follows the configured line count (1-6), not the old three-arrow cap.
+      const markup = overlaySvg(current, settings, c.orientation, 'aca-host');
       if (overlay.innerHTML !== markup) overlay.innerHTML = markup;
     } catch {
       overlay.innerHTML = '';

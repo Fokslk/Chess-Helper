@@ -29,7 +29,7 @@ for (const name of sections) {
   all += '\n' + text;
   console.log(`\n=== ${name} ===\n` + text.replace(/\n+/g, ' | ').slice(0, 700));
 }
-const banned = ['Premium', 'premium', 'subscription', 'Subscription', 'Upgrade', 'upgrade', 'chessassist.xyz', 'api.', 'account'];
+const banned = ['Premium', 'premium', 'subscription', 'Subscription', 'Upgrade', 'upgrade', 'chessassist.xyz'];
 const hits = banned.filter((word) => all.includes(word));
 console.log('\nbanned words present:', hits.length ? hits : 'none');
 

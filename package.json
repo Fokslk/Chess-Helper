@@ -1,6 +1,6 @@
 ﻿{
   "name": "chess-helper",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Local chess analysis for Chess.com and Lichess with Stockfish and Maia3. No account or cloud.",
   "private": true,
   "scripts": {
@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build-local.mjs",
     "build:local": "node scripts/build-local.mjs",
-    "check": "npm run typecheck && npm run build",
+    "test": "vitest run tests/unit",
+    "check": "npm run typecheck && npm test && npm run build",
     "check:smoke": "node scripts/smoke-local.mjs",
     "check:workspace": "node scripts/check-local.mjs",
     "check:panel": "node scripts/check-panel.mjs",

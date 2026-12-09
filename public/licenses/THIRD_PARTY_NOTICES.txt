@@ -1,4 +1,4 @@
-Chess Helper (based on AI Chess Assist) 0.3.3
+Chess Helper (based on AI Chess Assist) 0.3.4
 Copyright (c) 2026 Rayzerax Interactive
 Application: AGPL-3.0-or-later. Maia3 model and encoding: AGPL-3.0.
 

@@ -3,7 +3,7 @@ import type { ReviewEntry, Settings } from '../types';
 import { profiles } from '../engine/performance';
 import { sanitizeShortcuts } from './shortcuts';
 export const defaults: Settings = {
-  settingsRevision: 1,
+  settingsRevision: 2,
   theme: 'dark',
   perspective: 'white',
   overlayMode: 'arrows',
@@ -66,9 +66,10 @@ export function sanitize(value: unknown): Settings {
     s[key] = Number.isFinite(s[key]) ? Math.max(min, Math.min(max, s[key])) : defaults[key];
     if (key !== 'opacity') s[key] = Math.round(s[key]);
   }
-  // One-time bump: the old default exposed three lines; show six now that the cap is local.
-  if (previousRevision < 1 && s.multiPv === 3) s.multiPv = defaults.multiPv;
-  s.settingsRevision = 1;
+  // One-time bump: builds before 0.3.4 exposed three lines by default. A user who
+  // deliberately saved three lines after loading 0.3.4 keeps that choice.
+  if (previousRevision < 2 && s.multiPv === 3) s.multiPv = defaults.multiPv;
+  s.settingsRevision = 2;
   if (!['dark', 'green', 'light', 'system'].includes(s.theme)) s.theme = defaults.theme;
   if (!['white', 'player'].includes(s.perspective)) s.perspective = 'white';
   if (!['arrows', 'piece', 'destination', 'hidden'].includes(s.overlayMode))

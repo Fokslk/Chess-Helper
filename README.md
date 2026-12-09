@@ -3,7 +3,7 @@
 Локальный шахматный помощник для Chrome: Stockfish и Maia3 считают позицию прямо на вашем
 устройстве. Без аккаунта, подписки, телеметрии и облачных движков.
 
-Текущая версия: **0.3.3**. Готовые сборки — в [релизах GitHub](https://github.com/Fokslk/Chess-Helper/releases),
+Текущая версия: **0.3.4**. Готовые сборки — в [релизах GitHub](https://github.com/Fokslk/Chess-Helper/releases),
 история изменений — в [CHANGELOG.md](CHANGELOG.md).
 
 Chess Helper — форк **AI Chess Assist 0.3.3** (Rayzerax Interactive, AGPL-3.0-or-later).
@@ -29,7 +29,7 @@ Chess Helper — форк **AI Chess Assist 0.3.3** (Rayzerax Interactive, AGPL-
 
 ### Готовая сборка
 
-1. Скачайте `Chess-Helper-0.3.3.zip` из [релизов](https://github.com/Fokslk/Chess-Helper/releases)
+1. Скачайте `Chess-Helper-0.3.4.zip` из [релизов](https://github.com/Fokslk/Chess-Helper/releases)
    и распакуйте в любую папку.
 2. Откройте `chrome://extensions`.
 3. Включите **Режим разработчика**.
@@ -54,6 +54,7 @@ npm run build
 
 ```powershell
 npm run typecheck
+npm test
 npm run build
 npm run check:smoke
 npm run check:workspace
@@ -79,6 +80,7 @@ src/ui/                     плавающая панель и рабочая о
 src/background.ts           service worker
 src/content.ts              content script и оверлей
 scripts/build-local.mjs     сборка бесплатной локальной версии
+tests/unit/                 проверки оверлея и миграции настроек
 vendor/runtime/             Stockfish, Maia3 5M, ONNX Runtime и иконки
 ```
 
@@ -114,7 +116,9 @@ Stockfish распространяется по GPL-3.0-or-later, Maia3 — по
 
 ## Статус
 
-Версия 0.3.3: бесплатный локальный тир, до шести линий, обновлённое меню и панель.
+Версия 0.3.4: бесплатный локальный тир, до шести линий в панели и на доске,
+обновлённое меню и панель. Исправлен старый трёхаррочный лимит оверлея и миграция
+сохранённых настроек с тремя линиями.
 Сборка проверена в Chromium: рабочая область, плавающая панель, все разделы настроек,
 запуск Stockfish и отсутствие ошибок в консоли. Живые Chess.com и Lichess требуют ручной
 проверки после изменений вёрстки площадок.

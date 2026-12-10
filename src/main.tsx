@@ -46,10 +46,15 @@ import { effectivePlaystyle, playstylePick } from './training/playstyles';
 import { StudyExtras, useStudyExtras } from './ui/StudyExtras';
 import { PlaystyleControl, StudySwitch } from './ui/StudyControls';
 import { installedBuild } from './runtime/lifetime';
+import { detachedSource } from './runtime/detached';
 import { streamerKey, streamerModeFrom } from './settings/streamer';
 import './style.css';
 import './ui/training.css';
-const embedded = window.parent !== window || new URLSearchParams(location.search).has('embedded');
+const parameters = new URLSearchParams(location.search);
+const embedded = window.parent !== window || parameters.has('embedded');
+const detached = !embedded && parameters.has('detached');
+const sourceTabId = detached ? detachedSource(parameters.get('source')) : undefined;
+const panelMode = embedded || detached;
 const example =
   '[Event "Opera Game"]\n[White "Paul Morphy"]\n[Black "Duke Karl / Count Isouard"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
 const sectionNames = ['Overview', 'Analysis', 'Engine', 'Appearance', 'Settings'] as const;
@@ -120,7 +125,7 @@ function App() {
     location.hash === '#settings' ? 'Settings' : 'Overview',
   );
   const [game, setGame] = useState<GameState>(() => {
-    const saved = !embedded && new URLSearchParams(location.search).get('position');
+    const saved = !panelMode && parameters.get('position');
     if (saved && saved.length < 150) {
       try {
         return importPosition(saved);
@@ -164,7 +169,7 @@ function App() {
     let timer: ReturnType<typeof setTimeout>;
     const update = () => {
       clearTimeout(timer);
-      if (!document.hidden && (!embedded || context.activeTab !== false))
+      if (!document.hidden && (!panelMode || detached || context.activeTab !== false))
         setBackgroundSuspended(false);
       else
         timer = setTimeout(
@@ -185,9 +190,63 @@ function App() {
     settings.threads,
     settings.hashMb,
   );
-  const available =
-    loaded && !backgroundSuspended && (!embedded || context.allowed || !!context.settlingFen);
   const streamer = useStreamerMode();
+  const [hostDetached, setHostDetached] = useState(embedded && parameters.has('host-detached'));
+  useEffect(() => {
+    if (!embedded) return;
+    const update = (event: MessageEvent) => {
+      if (event.source !== parent || event.data?.type !== 'aca-host-detached') return;
+      setHostDetached(event.data.detached === true);
+    };
+    window.addEventListener('message', update);
+    return () => window.removeEventListener('message', update);
+  }, []);
+  useEffect(() => {
+    if (!detached || !sourceTabId || !globalThis.chrome?.windows) return;
+    let alive = true;
+    const place = async () => {
+      try {
+        const geometry = await chrome.runtime.sendMessage({
+          type: 'aca-detached-geometry',
+          targetTabId: sourceTabId,
+        });
+        if (!alive || !geometry?.ok || !geometry.source) return;
+        const own = await chrome.windows.getCurrent();
+        if (!alive || own.id === undefined) return;
+        const width = own.width ?? 460;
+        const height = own.height ?? 800;
+        const screen = window.screen as Screen & { availLeft?: number; availTop?: number };
+        const screenLeft = screen.availLeft ?? 0;
+        const screenTop = screen.availTop ?? 0;
+        const screenRight = screenLeft + screen.availWidth;
+        const screenBottom = screenTop + screen.availHeight;
+        const gap = 12;
+        let left = geometry.source.left + geometry.source.width + gap;
+        if (left + width > screenRight) left = geometry.source.left - width - gap;
+        if (left < screenLeft)
+          left = Math.min(
+            screenRight - width,
+            geometry.source.left + geometry.source.width - width - gap,
+          );
+        left = Math.max(screenLeft, left);
+        let top = geometry.source.top + gap;
+        top = Math.max(screenTop, Math.min(screenBottom - height, top));
+        if (left !== own.left || top !== own.top)
+          await chrome.windows.update(own.id, { left, top });
+      } catch {
+        // A stale tab or a denied move leaves the popup at Chrome's default position.
+      }
+    };
+    void place();
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const available =
+    loaded &&
+    !hostDetached &&
+    !backgroundSuspended &&
+    (!panelMode || context.allowed || !!context.settlingFen);
   const enabled = available && settings.enabled && !streamer;
   const humanMode = settings.analysisMode === 'human';
   const objective = settings.analysisMode !== 'human' || settings.humanComparison;
@@ -214,10 +273,10 @@ function App() {
     setPly(state.positions.length - 1);
   };
   useEffect(() => () => practice.current?.dispose(), []);
-  const fen = embedded
+  const fen = panelMode
     ? context.settlingFen || context.fen || initialGame().positions[0]
     : game.positions[ply];
-  const workspaceLibrary = useStudyLibrary(!embedded ? fen : undefined);
+  const workspaceLibrary = useStudyLibrary(!panelMode ? fen : undefined);
   const scope =
     [settings.engineId, budget.depth, budget.hashMb, budget.threads, settings.multiPv].join(':') +
     '|';
@@ -226,31 +285,31 @@ function App() {
     evaluatedScope.current === scope &&
     analysis?.fen === fen &&
     enabled &&
-    (!embedded || context.allowed)
+    (!panelMode || context.allowed)
       ? { ...analysis, annotation: annotation?.fen === fen ? annotation : undefined }
       : undefined;
   const stylePick =
-    !embedded && settings.analysisMode === 'style'
+    !panelMode && settings.analysisMode === 'style'
       ? playstylePick(validAnalysis, settings.playstyle)
       : undefined;
   const studyFen = !backgroundSuspended
-    ? embedded
+    ? panelMode
       ? context.allowed
         ? context.fen
         : undefined
       : fen
     : undefined;
   const study = useStudyExtras(studyFen, settings);
-  const history = !embedded
+  const history = !panelMode
     ? game.positions.slice(Math.max(0, ply - 7), ply + 1)
     : context.previous && context.fen
       ? [context.previous.fen, context.fen]
       : [];
   const prediction = usePrediction(
-    embedded ? (context.allowed ? context.fen : undefined) : fen,
+    panelMode ? (context.allowed ? context.fen : undefined) : fen,
     settings.humanRating,
     history,
-    humanMode && enabled && (!embedded || context.allowed),
+    humanMode && enabled && (!panelMode || context.allowed),
   );
   const humanMoves = prediction.result?.moves.slice(0, settings.multiPv);
   const clearAnalysis = () => {
@@ -317,14 +376,17 @@ function App() {
     setEngineVersion((version) => version + 1);
   }, []);
   useEffect(() => {
-    if (!embedded || !globalThis.chrome?.runtime) return;
+    if (!panelMode || !globalThis.chrome?.runtime) return;
     let alive = true,
       pending = false;
     const check = async () => {
       if (pending) return;
       pending = true;
       try {
-        let c: PageContext | undefined = await chrome.runtime.sendMessage({ type: 'aca-context' });
+        let c: PageContext | undefined = await chrome.runtime.sendMessage({
+          type: 'aca-context',
+          ...(detached && sourceTabId ? { targetTabId: sourceTabId } : {}),
+        });
         if (c && c.platform !== 'unknown' && c.build !== installedBuild)
           c = {
             allowed: false,
@@ -418,7 +480,7 @@ function App() {
     instance.stop();
     evaluatedScope.current = scope;
     setAnalysis(evaluated.current.get(scope + fen));
-    const reviewed = !embedded ? review.find((r) => r.ply === ply) : undefined;
+    const reviewed = !panelMode ? review.find((r) => r.ply === ply) : undefined;
     if (reviewed && ply > 0) {
       const m = new Chess(game.positions[ply - 1]).move(game.moves[ply - 1]);
       setAnnotation({ fen, square: m.to, label: reviewed.quality });
@@ -428,7 +490,7 @@ function App() {
         .analyze(fen, { ...settings, ...budget }, (a) => {
           if (id !== generation.current) return;
           setAnalysis(a);
-          const previous = embedded
+          const previous = panelMode
             ? context.previous
             : ply > 0
               ? { fen: game.positions[ply - 1], san: game.moves[ply - 1] }
@@ -481,7 +543,7 @@ function App() {
     engineVersion,
   ]);
   useEffect(() => {
-    if (!embedded || !globalThis.chrome?.runtime) return;
+    if (!embedded || hostDetached || !globalThis.chrome?.runtime) return;
     const send = async () => {
       try {
         await chrome.runtime.sendMessage({
@@ -496,7 +558,7 @@ function App() {
     void send();
     const t = setInterval(() => void send(), 1000);
     return () => clearInterval(t);
-  }, [overlayAnalysis, context.allowed]);
+  }, [overlayAnalysis, context.allowed, hostDetached]);
   const importText = (text: string) => {
     try {
       const next = importPosition(text);
@@ -579,7 +641,7 @@ function App() {
   const engineState = (
     <span className={`status-badge ${status}`}>
       <i />
-      {embedded && !context.allowed
+      {panelMode && !context.allowed
         ? 'Engine off'
         : enabled && humanMode && !objective
           ? prediction.result
@@ -642,13 +704,13 @@ function App() {
       </button>
     </div>
   );
-  if (embedded)
+  if (panelMode)
     return (
       <FloatingPanel
-        context={context}
+        detached={detached}
+        context={detached ? { ...context, panelViewport: undefined } : context}
         settings={settings}
         streamer={streamer}
-
         study={study}
         searchDepth={budget.depth}
         human={prediction}

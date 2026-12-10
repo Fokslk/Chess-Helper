@@ -1,9 +1,11 @@
 import { libraryKey, readLibrary, updateLibrary } from './chess/library';
 import { registerToolbar } from './runtime/toolbar-action';
+import { registerDetached } from './runtime/detached';
 import { registerReviewLibrary } from './review/broker';
 import { toggleStreamerMode } from './settings/streamer';
 registerReviewLibrary();
 registerToolbar();
+registerDetached();
 chrome.commands.onCommand.addListener((command) => {
   if (command === 'toggle-streamer') void toggleStreamerMode();
 });
@@ -38,13 +40,19 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   )
     return;
   if (message?.type === 'aca-context' || message?.type === 'aca-overlay') {
+    // The embedded panel targets its own game tab. A detached panel names the source tab.
+    const targetTabId = Number.isInteger(message.targetTabId)
+      ? message.targetTabId
+      : sender.tab.id;
     chrome.tabs
-      .sendMessage(sender.tab.id, message, { frameId: 0 })
-      .then((result) =>
-        respond(
-          message.type === 'aca-context' ? { ...result, activeTab: sender.tab?.active } : result,
-        ),
-      )
+      .sendMessage(targetTabId, message, { frameId: 0 })
+      .then(async (result) => {
+        const targetActive =
+          targetTabId === sender.tab?.id
+            ? sender.tab?.active
+            : (await chrome.tabs.get(targetTabId).catch(() => undefined))?.active;
+        respond(message.type === 'aca-context' ? { ...result, activeTab: targetActive } : result);
+      })
       .catch(() =>
         respond({
           allowed: false,

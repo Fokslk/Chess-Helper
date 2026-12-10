@@ -95,6 +95,7 @@ function persistLayout(immediate = false) {
 }
 let settings: Settings = { ...defaults };
 let streamerMode = false;
+let detachedMode = false;
 let analysis: Analysis | undefined;
 let host: HTMLDivElement | undefined;
 let frame: HTMLIFrameElement | undefined;
@@ -177,13 +178,17 @@ function position() {
   const c = context();
   const board = getBoard(document);
   gameRecords.inspect(c, nativePosition, board);
-  if (host) host.dataset.streamer = streamerMode ? 'on' : 'off';
+  if (host) {
+    host.dataset.streamer = streamerMode ? 'on' : 'off';
+    host.dataset.detached = detachedMode ? 'on' : 'off';
+  }
   if (lastAllowed && !c.allowed && !c.settlingFen)
     frame?.contentWindow?.postMessage({ type: 'aca-board-unavailable' }, lifetime.origin);
   if (lastFen !== c.fen || !c.allowed || !settings.enabled) analysis = undefined;
   lastFen = c.fen || '';
   lastAllowed = c.allowed || !!c.settlingFen;
-  if (streamerMode) {
+  // A private panel is a separate window. Keep the game feed clean while it owns the analysis.
+  if (streamerMode || detachedMode) {
     if (overlay) {
       overlay.style.display = 'none';
       overlay.innerHTML = '';
@@ -255,6 +260,16 @@ function position() {
     });
   }
 }
+function applyDetached(on: boolean) {
+  if (detachedMode === on) {
+    position();
+    return;
+  }
+  detachedMode = on;
+  frame?.contentWindow?.postMessage({ type: 'aca-host-detached', detached: on }, lifetime.origin);
+  if (!on) mount();
+  position();
+}
 function mount() {
   if (!loaded || !lifetime.alive()) return;
   if (host) {
@@ -276,7 +291,16 @@ function mount() {
   frame = document.createElement('iframe');
   frame.title = 'Chess Helper floating analysis panel';
   frame.allow = 'clipboard-write';
-  frame.src = lifetime.panelUrl;
+  frame.addEventListener(
+    'load',
+    () =>
+      frame?.contentWindow?.postMessage(
+        { type: 'aca-host-detached', detached: detachedMode },
+        lifetime.origin,
+      ),
+    { signal: lifetime.events.signal },
+  );
+  frame.src = detachedMode ? `${lifetime.panelUrl}&host-detached=1` : lifetime.panelUrl;
   root.append(overlay, bar, frame);
   document.documentElement.append(host);
 }
@@ -287,8 +311,18 @@ const onMessage: Parameters<typeof chrome.runtime.onMessage.addListener>[0] = (
 ) => {
   if (!lifetime.alive()) return;
   if (sender.id !== lifetime.id) return;
+  if (message?.type === 'aca-detached') {
+    applyDetached(message.on === true);
+    respond({ ok: true, detached: detachedMode, build: installedBuild });
+    return;
+  }
   if (message?.type === 'aca-launch-panel') {
     if (!loaded || message.build !== installedBuild || Date.now() > message.expires) return;
+    if (detachedMode) {
+      void lifetime.run(() => chrome.runtime.sendMessage({ type: 'aca-detach-focus' }));
+      respond({ visible: true, detached: true, build: installedBuild });
+      return;
+    }
     if (streamerMode) {
       streamerMode = false;
       void lifetime.run(() => chrome.storage.local.set({ [streamerKey]: false }));
@@ -370,18 +404,28 @@ window.addEventListener(
   eventOptions,
 );
 void lifetime
-  .run(() =>
-    chrome.storage.local.get([
+  .run(async () => {
+    const stored = await chrome.storage.local.get([
       'preferences',
       'aca-review-recording',
       streamerKey,
       panelKey(location.hostname),
-    ]),
-  )
-  .then((r) => {
-    if (!r || !lifetime.alive()) return;
+    ]);
+    let detached = false;
+    try {
+      const state = await chrome.runtime.sendMessage({ type: 'aca-detached-status' });
+      detached = state?.detached === true;
+    } catch {
+      // A missing background response means no private panel is attached.
+    }
+    return { stored, detached };
+  })
+  .then((result) => {
+    if (!result || !lifetime.alive()) return;
+    const { stored: r, detached } = result;
     settings = sanitize(r.preferences);
     streamerMode = streamerModeFrom(r[streamerKey]);
+    detachedMode = detached;
     gameRecords.recording = r['aca-review-recording'] === true;
     layout = sanitizeLayout(r[panelKey(location.hostname)]);
     loaded = true;

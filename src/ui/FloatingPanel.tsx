@@ -45,6 +45,7 @@ interface Props {
   error: string;
   onSettings: (settings: Settings) => void;
   onWorkspace: (fen?: string) => void;
+  detached?: boolean;
 }
 const post = (data: object) => parent.postMessage({ type: 'aca-panel', ...data }, '*');
 export function FloatingPanel({
@@ -64,8 +65,21 @@ export function FloatingPanel({
   error,
   onSettings,
   onWorkspace,
+  detached = false,
 }: Props) {
-  const [layout, setLayout] = useState<PanelLayout>(context.panel || defaultLayout);
+  const [layout, setLayout] = useState<PanelLayout>(() =>
+    detached
+      ? {
+          ...(context.panel || defaultLayout),
+          x: null,
+          y: 0,
+          visible: true,
+          collapsed: false,
+          docked: false,
+          expanded: true,
+        }
+      : context.panel || defaultLayout,
+  );
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -84,15 +98,37 @@ export function FloatingPanel({
       .every((term) => keywords.includes(term));
   const gesture = useRef<{ x: number; y: number; resize: boolean }>(undefined);
   useEffect(() => {
-    if (context.panel) setLayout(context.panel);
-  }, [context.panel]);
+    if (!detached && context.panel) setLayout(context.panel);
+  }, [context.panel, detached]);
   useEffect(() => {
     document.documentElement.classList.add('panel-document');
     return () => document.documentElement.classList.remove('panel-document');
   }, []);
   const changeLayout = (change: Partial<PanelLayout>) => {
     setLayout((l) => ({ ...l, ...change }));
-    post({ layout: change });
+    if (!detached) post({ layout: change });
+  };
+  const closeDetached = () => {
+    void chrome.runtime
+      .sendMessage({ type: 'aca-detach-close' })
+      .then((result) => {
+        if (!result?.ok) window.close();
+      })
+      .catch(() => window.close());
+  };
+  const toggleDetach = () => {
+    if (detached) {
+      closeDetached();
+      return;
+    }
+    setNotice('');
+    void chrome.runtime
+      .sendMessage({ type: 'aca-detach-open' })
+      .then((result) => {
+        if (!result?.ok)
+          setNotice(result?.reason || 'The private panel could not be opened. Try again.');
+      })
+      .catch(() => setNotice('The private panel could not be opened. Try again.'));
   };
   const patch = <K extends keyof Settings>(key: K, value: Settings[K]) =>
     onSettings({ ...settings, [key]: value });
@@ -124,6 +160,7 @@ export function FloatingPanel({
     return () => document.removeEventListener('keydown', handle);
   });
   const start = (e: React.PointerEvent<HTMLElement>, resize = false) => {
+    if (detached) return;
     if (resize) {
       e.preventDefault();
       post({ resizeStart: { x: e.screenX, y: e.screenY } });
@@ -142,6 +179,7 @@ export function FloatingPanel({
     post(g.resize ? { resize: { dx, dy } } : { dx, dy });
   };
   const end = (e: React.PointerEvent<HTMLElement>) => {
+    if (detached) return;
     gesture.current = undefined;
     post({ commit: true });
     if (e.currentTarget.hasPointerCapture(e.pointerId))
@@ -252,7 +290,7 @@ export function FloatingPanel({
             : undefined,
         } as React.CSSProperties
       }
-      className={`floating-panel integrated-panel ${layout.expanded ? 'expanded' : ''} ${layout.collapsed ? 'collapsed' : ''}`}
+      className={`floating-panel integrated-panel ${layout.expanded ? 'expanded' : ''} ${layout.collapsed ? 'collapsed' : ''} ${detached ? 'detached-panel' : ''}`}
     >
       <header
         className="float-header"
@@ -266,14 +304,17 @@ export function FloatingPanel({
         <Icon name="grip" size={12} />
         <Mark small />
         <b>Chess Helper</b>
-        <button
-          className={`icon-button ${layout.docked ? 'selected-button' : ''}`}
-          aria-label={layout.docked ? 'Undock panel' : 'Dock panel'}
-          title={layout.docked ? 'Return to floating mode' : 'Dock alongside the board'}
-          onClick={() => changeLayout({ docked: !layout.docked })}
-        >
-          <Icon name="overview" size={13} />
-        </button>
+        {detached && <span className="detached-chip">PRIVATE</span>}
+        {!detached && (
+          <button
+            className={`icon-button ${layout.docked ? 'selected-button' : ''}`}
+            aria-label={layout.docked ? 'Undock panel' : 'Dock panel'}
+            title={layout.docked ? 'Return to floating mode' : 'Dock alongside the board'}
+            onClick={() => changeLayout({ docked: !layout.docked })}
+          >
+            <Icon name="overview" size={13} />
+          </button>
+        )}
         <button
           className="icon-button"
           aria-label={layout.collapsed ? 'Expand panel' : 'Collapse panel'}
@@ -282,17 +323,31 @@ export function FloatingPanel({
         >
           {layout.collapsed ? '+' : '−'}
         </button>
+        {!detached && (
+          <button
+            className={`icon-button ${streamer ? 'selected-button' : ''}`}
+            aria-label={streamer ? 'Disable streamer mode' : 'Enable streamer mode'}
+            title={
+              streamer
+                ? 'Show hints again (Ctrl+Shift+H)'
+                : 'Hide hints and panel for screen sharing (Ctrl+Shift+H)'
+            }
+            onClick={() => void chrome.storage.local.set({ [streamerKey]: !streamer })}
+          >
+            <Icon name={streamer ? 'streamerOff' : 'streamer'} size={14} />
+          </button>
+        )}
         <button
-          className={`icon-button ${streamer ? 'selected-button' : ''}`}
-          aria-label={streamer ? 'Disable streamer mode' : 'Enable streamer mode'}
+          className={`icon-button ${detached ? 'selected-button' : ''}`}
+          aria-label={detached ? 'Attach panel to the game tab' : 'Detach panel to a separate window'}
           title={
-            streamer
-              ? 'Show hints again (Ctrl+Shift+H)'
-              : 'Hide hints and panel for screen sharing (Ctrl+Shift+H)'
+            detached
+              ? 'Close this window and return the panel to the game tab'
+              : 'Open analysis in a separate window; keep it out of a game-window stream'
           }
-          onClick={() => void chrome.storage.local.set({ [streamerKey]: !streamer })}
+          onClick={toggleDetach}
         >
-          <Icon name={streamer ? 'streamerOff' : 'streamer'} size={14} />
+          <Icon name={detached ? 'attach' : 'detach'} size={14} />
         </button>
         <button
           className="icon-button"
@@ -304,9 +359,13 @@ export function FloatingPanel({
         </button>
         <button
           className="icon-button"
-          aria-label="Hide panel"
-          title="Hide; use the extension icon to show again"
-          onClick={() => changeLayout({ visible: false })}
+          aria-label={detached ? 'Close private panel' : 'Hide panel'}
+          title={
+            detached
+              ? 'Close this window and return the panel to the game tab'
+              : 'Hide; use the extension icon to show again'
+          }
+          onClick={() => (detached ? closeDetached() : changeLayout({ visible: false }))}
         >
           <Icon name="close" size={13} />
         </button>
@@ -336,8 +395,22 @@ export function FloatingPanel({
           >
             <Icon name="shield" size={12} />
             <span>{reason}</span>
-            <span className="context-local">LOCAL</span>
+            <span
+              className="context-local"
+              title={
+                detached
+                  ? 'Separate window. Share only the game window or tab, not the entire screen.'
+                  : undefined
+              }
+            >
+              {detached ? 'PRIVATE' : 'LOCAL'}
+            </span>
           </div>
+          {detached && (
+            <p className="detached-note">
+              Share only the game window or tab. This private panel is a separate window.
+            </p>
+          )}
           <nav className="panel-tabs" role="tablist" aria-label="Panel sections">
             {panelTabs.map((tab) => (
               <button
@@ -710,11 +783,13 @@ export function FloatingPanel({
                             <option value="expanded">Expanded</option>
                           </select>
                         </label>
-                        <Toggle
-                          label="Dock alongside board"
-                          value={layout.docked}
-                          onChange={(v) => changeLayout({ docked: v })}
-                        />
+                        {!detached && (
+                          <Toggle
+                            label="Dock alongside board"
+                            value={layout.docked}
+                            onChange={(v) => changeLayout({ docked: v })}
+                          />
+                        )}
                         <Range
                           label="Text size"
                           value={layout.scale}
@@ -724,22 +799,26 @@ export function FloatingPanel({
                           unit="%"
                           onChange={(scale) => changeLayout({ scale })}
                         />
-                        <Range
-                          label="Panel width"
-                          value={layout.width}
-                          min={280}
-                          max={640}
-                          unit=" px"
-                          onChange={(v) => changeLayout({ width: v })}
-                        />
-                        <Range
-                          label="Panel height"
-                          value={layout.height}
-                          min={280}
-                          max={1000}
-                          unit=" px"
-                          onChange={(v) => changeLayout({ height: v })}
-                        />
+                        {!detached && (
+                          <>
+                            <Range
+                              label="Panel width"
+                              value={layout.width}
+                              min={280}
+                              max={640}
+                              unit=" px"
+                              onChange={(v) => changeLayout({ width: v })}
+                            />
+                            <Range
+                              label="Panel height"
+                              value={layout.height}
+                              min={280}
+                              max={1000}
+                              unit=" px"
+                              onChange={(v) => changeLayout({ height: v })}
+                            />
+                          </>
+                        )}
                       </>
                     )}
                     {matches('lichess chess.com integration') && (
@@ -767,12 +846,14 @@ export function FloatingPanel({
                         >
                           Reset preferences
                         </button>
-                        <button
-                          className="soft-button"
-                          onClick={() => changeLayout({ ...defaultLayout })}
-                        >
-                          Reset panel
-                        </button>
+                        {!detached && (
+                          <button
+                            className="soft-button"
+                            onClick={() => changeLayout({ ...defaultLayout })}
+                          >
+                            Reset panel
+                          </button>
+                        )}
                       </div>
                     )}
                     {matches(
@@ -837,33 +918,35 @@ export function FloatingPanel({
             )}
           </div>
           {layout.section !== 'Engine' && toolbar}
-          <button
-            className="panel-resize"
-            aria-label="Resize panel"
-            title="Drag to resize; arrow keys adjust size"
-            onPointerDown={(e) => start(e, true)}
-            onPointerMove={move}
-            onPointerUp={end}
-            onLostPointerCapture={() => {
-              gesture.current = undefined;
-            }}
-            onKeyDown={(e) => {
-              const d: Record<string, [number, number]> = {
-                ArrowRight: [20, 0],
-                ArrowLeft: [-20, 0],
-                ArrowDown: [0, 20],
-                ArrowUp: [0, -20],
-              };
-              if (d[e.key]) {
-                e.preventDefault();
-                post({ resize: { dx: d[e.key][0], dy: d[e.key][1] } });
-              }
-            }}
-          >
-            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-              <path d="M3 10 10 3M7 10l3-3" fill="none" stroke="currentColor" />
-            </svg>
-          </button>
+          {!detached && (
+            <button
+              className="panel-resize"
+              aria-label="Resize panel"
+              title="Drag to resize; arrow keys adjust size"
+              onPointerDown={(e) => start(e, true)}
+              onPointerMove={move}
+              onPointerUp={end}
+              onLostPointerCapture={() => {
+                gesture.current = undefined;
+              }}
+              onKeyDown={(e) => {
+                const d: Record<string, [number, number]> = {
+                  ArrowRight: [20, 0],
+                  ArrowLeft: [-20, 0],
+                  ArrowDown: [0, 20],
+                  ArrowUp: [0, -20],
+                };
+                if (d[e.key]) {
+                  e.preventDefault();
+                  post({ resize: { dx: d[e.key][0], dy: d[e.key][1] } });
+                }
+              }}
+            >
+              <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                <path d="M3 10 10 3M7 10l3-3" fill="none" stroke="currentColor" />
+              </svg>
+            </button>
+          )}
         </>
       )}
     </div>

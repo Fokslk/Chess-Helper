@@ -125,6 +125,18 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
         <path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" strokeWidth="3" />
       </>
     ),
+    detach: (
+      <>
+        <rect x="3" y="4" width="10" height="16" rx="2" />
+        <path d="M16 8h5v8h-5M13 12h8m-3-3 3 3-3 3" />
+      </>
+    ),
+    attach: (
+      <>
+        <rect x="3" y="4" width="10" height="16" rx="2" />
+        <path d="M16 8h5v8h-5M21 12H13m3-3-3 3 3 3" />
+      </>
+    ),
   };
   return (
     <svg

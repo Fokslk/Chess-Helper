@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chess Helper",
   "short_name": "Chess Helper",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Local chess analysis for Chess.com and Lichess. Stockfish and Maia3, no account or cloud.",
   "permissions": ["storage", "activeTab"],
   "cross_origin_embedder_policy": {
